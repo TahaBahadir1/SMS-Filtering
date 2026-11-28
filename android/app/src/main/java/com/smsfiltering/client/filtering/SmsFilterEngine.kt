@@ -269,25 +269,28 @@ class SmsFilterEngine(
         useOnlineSenderLookup: Boolean = true,
         saveToDatabase: Boolean = true
     ): SmsFilterResult {
-        // 1. Kategorileri ve Konuları Veritabanından Oku
-        val categoriesWithKeywords = mutableMapOf<String, MutableList<String>>()
-        val topicsWithKeywords = mutableMapOf<String, MutableList<String>>()
+        // 1. Kategorileri ve Konuları Veritabanından Oku ve Yerleşik Havuzla Birleştir (Offline-First)
+        val dbCategories = mutableMapOf<String, MutableList<String>>()
+        val dbTopics = mutableMapOf<String, MutableList<String>>()
 
         database?.let { db ->
             val categories = db.keywordCategoryDao().getAllCategories()
             val categoryKeywords = db.keywordCategoryDao().getAllCategoryKeywords()
             for (cat in categories) {
                 val list = categoryKeywords.filter { it.categoryId == cat.id }.map { it.keyword }
-                categoriesWithKeywords[cat.name] = list.toMutableList()
+                dbCategories[cat.name] = list.toMutableList()
             }
 
             val topics = db.topicDao().getAllTopics()
             val topicKeywords = db.topicDao().getAllTopicKeywords()
             for (topic in topics) {
                 val list = topicKeywords.filter { it.topicId == topic.id }.map { it.keyword }
-                topicsWithKeywords[topic.name] = list.toMutableList()
+                dbTopics[topic.name] = list.toMutableList()
             }
         }
+
+        val categoriesWithKeywords = DefaultKeywordPool.mergeWith(DefaultKeywordPool.CATEGORIES, dbCategories)
+        val topicsWithKeywords = DefaultKeywordPool.mergeWith(DefaultKeywordPool.TOPICS, dbTopics)
 
         // 2. Gönderici Risk Bilgisini Çözümle
         var senderRiskScore: Double? = null

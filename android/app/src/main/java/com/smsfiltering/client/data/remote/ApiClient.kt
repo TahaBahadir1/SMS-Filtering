@@ -27,7 +27,7 @@ object ApiClient {
 
     val DEFAULT_BASE_URL: String get() = BuildConfig.SERVER_BASE_URL
 
-    private const val TIMEOUT_SECONDS = 15L
+    private const val TIMEOUT_SECONDS = 3L
 
     val gson: Gson by lazy {
         GsonBuilder()

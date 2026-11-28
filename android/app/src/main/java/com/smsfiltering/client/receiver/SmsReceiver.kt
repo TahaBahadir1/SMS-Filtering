@@ -89,6 +89,7 @@ class SmsReceiver : BroadcastReceiver() {
 
                 for ((sender, partList) in groupedMessages) {
                     val fullBody = partList.joinToString(separator = "") { it.displayMessageBody ?: it.messageBody ?: "" }
+                    RcsNotificationListenerService.markProcessed(fullBody)
 
                     Log.d(TAG, "Gelen SMS işleniyor (uzunluk=${fullBody.length})")
 
