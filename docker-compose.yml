@@ -29,9 +29,43 @@ services:
       DB_NAME: ${DB_NAME:-sms_filtering}
       DB_USER: ${DB_USER:-sms_user}
       DB_PASSWORD: ${DB_PASSWORD:-sms_password}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_LOOKUP_PER_MIN: ${RATE_LIMIT_LOOKUP_PER_MIN:-60}
+      RATE_LIMIT_SIGNAL_PER_MIN: ${RATE_LIMIT_SIGNAL_PER_MIN:-20}
+      SIGNAL_API_KEY: ${SIGNAL_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
+
+  portal:
+    build: ./portal
+    container_name: sms-filtering-portal
+    restart: unless-stopped
+    ports:
+      - "${PORTAL_PORT:-8088}:80"
+    depends_on:
+      - server
+
+  ai:
+    build: ./ai
+    container_name: sms-filtering-ai
+    profiles: ["ai"]
+
+  android-builder:
+    build: ./android
+    container_name: sms-filtering-android-builder
+    profiles: ["android-build"]
+    volumes:
+      - ./portal/apk:/out
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: sms-filtering-tunnel
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://portal:80
+    depends_on:
+      - portal
 
 volumes:
   postgres_data:

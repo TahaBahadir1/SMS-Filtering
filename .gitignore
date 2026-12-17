@@ -23,6 +23,24 @@ local.properties
 .project
 .classpath
 
+# Keystores & Signing Secrets
+*.jks
+*.keystore
+android/keystore/
+
+# Binary APK outputs (dağıtım GitHub Releases üzerinden yapılır)
+*.apk
+*.idsig
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Ders raporları & geçici çıktılar (yalnızca yerelde tutulur)
+Bilgisayar Mühendisliği Tasarım Proje/
+exhibition/afis-taslak.html
+
 # OS files
 .DS_Store
 Thumbs.db
